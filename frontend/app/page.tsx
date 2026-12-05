@@ -3,6 +3,14 @@
 import { Fragment, useMemo, useState } from "react";
 import type { AnalyzeResult, TopicResult } from "@/lib/types";
 
+// Sinyal dari backend memakai nama mesin; UI menampilkan istilah Indonesia.
+const SIGNAL_LABEL: Record<string, string> = {
+  hot: "Panaskan",
+  rising: "Naik",
+  cooling: "Turun",
+  stable: "Stabil",
+};
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const SAMPLE_SYLLABUS = `Peubah Acak Diskrit | distribusi binomial, distribusi poisson, fungsi massa peluang
@@ -369,7 +377,7 @@ function Results({
                     </td>
                     <td>{t.support_years}×</td>
                     <td>{t.last_seen ?? "—"}</td>
-                    <td><span className={`tag ${t.signal}`}>{t.signal}</span></td>
+                    <td><span className={`tag ${t.signal}`}>{SIGNAL_LABEL[t.signal] ?? t.signal}</span></td>
                   </tr>
                   {isOpen && (
                     <tr>

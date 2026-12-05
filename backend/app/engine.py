@@ -330,10 +330,12 @@ def analyze(syllabus_raw: str, exams_in: Sequence[Tuple[str, str, Optional[int]]
         terms = sorted(topic_terms[j].items(), key=lambda kv: -kv[1])[:6]
         sl = slopes[tid]
         p = final[tid]
+        # Sinyal harus konsisten dengan arah tren: bab bertren turun tidak boleh
+        # dilabeli "stabil" hanya karena peluangnya masih di atas 9%.
         signal = (
-            "hot" if p >= 0.12 and sl >= 0 else
+            "hot" if p >= 0.12 and sl > 0.02 else
             "rising" if sl > 0.02 else
-            "cooling" if sl < -0.02 and p < 0.09 else
+            "cooling" if sl < -0.02 else
             "stable"
         )
         results.append({
