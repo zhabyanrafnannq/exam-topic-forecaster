@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const [API, WEB] = [process.argv[2], process.argv[3]];
+const [API, WEB] = [process.argv[2] || process.env.API, process.argv[3] || process.env.WEB];
 if (!API || !WEB) { console.error("usage: node verify-live.mjs <api-url> <web-url>"); process.exit(2); }
 
 const out = { api: API, web: WEB, checks: {}, errors: [] };

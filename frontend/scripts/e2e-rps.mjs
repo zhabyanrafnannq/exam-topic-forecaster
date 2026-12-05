@@ -11,7 +11,7 @@ const RPS = "C:/Users/zhabyan/Downloads/25P01695-Statistika Matematika I.docx";
 const profile = mkdtempSync(path.join(tmpdir(), "cdp-rps-"));
 const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu",
-  "--window-size=1440,1400", "--hide-scrollbars", "http://localhost:3000"], { stdio: "ignore" });
+  "--window-size=1440,1400", "--hide-scrollbars", process.env.APP_URL || "http://localhost:3000"], { stdio: "ignore" });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let wsUrl;
