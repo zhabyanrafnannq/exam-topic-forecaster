@@ -52,6 +52,8 @@ exam-topic-forecaster/
 │   │   ├── main.py           # FastAPI: POST /api/analyze, GET /health
 │   │   ├── engine.py         # orkestrasi analisis + peramalan
 │   │   ├── core/text.py      # ekstraksi berkas, tokenisasi, pemecahan soal
+│   │   ├── core/syllabus.py  # pembaca RPS: kolom Bahan Kajian dari tabel Word
+│   │   ├── core/glossary.py  # glosarium istilah ID <-> EN
 │   │   ├── core/tfidf.py     # TF-IDF + cosine (numpy)
 │   │   └── smoke.py          # uji cepat tanpa server
 │   ├── tests/test_api.py     # 13 uji API (jalankan tanpa pytest)
@@ -98,7 +100,13 @@ NEXT_PUBLIC_API_URL=https://nama-service.onrender.com
 
 ## Format masukan
 
-**Silabus** — satu bab per baris; kata kunci setelah `|` sangat disarankan:
+**Silabus** — dua cara, pilih salah satu:
+
+1. **Unggah berkas RPS asli** (`.docx`, `.pdf`, `.txt`). Sistem membaca kolom
+   **Bahan Kajian** / **Materi Pembelajaran** / **Pokok Bahasan** dari tabel RPS kampus dan
+   mengambil nama babnya otomatis. Baris administratif (Pertemuan, Bobot Nilai, KPB/KPM/KPT,
+   Midterm, Final exam) dibuang.
+2. **Tempel manual** — satu bab per baris; kata kunci setelah `|` sangat disarankan:
 
 ```
 Integral Lipat | integral ganda, jacobian, daerah integrasi, transformasi koordinat
@@ -108,6 +116,12 @@ Transformasi Laplace | transformasi balik, fungsi tangga, konvolusi
 
 Format yang juga diterima: `Nama Bab; kata kunci, kata kunci`, `Nama Bab, kata kunci, kata kunci`,
 atau JSON `{"topics": [{"nama": "...", "kata_kunci": "..."}]}`.
+
+**RPS berbahasa Inggris, soal berbahasa Indonesia?** Sudah ditangani. Glosarium dwibahasa
+(`app/core/glossary.py`, ~70 pasangan istilah statistika) memperluas token sebelum TF-IDF, jadi
+`Moment generating function` di RPS tetap cocok dengan `fungsi pembangkit momen` di soal.
+Diuji pada RPS Statistika Matematika I UNNES yang seluruhnya berbahasa Inggris: cakupan
+pencocokan naik dari 2/15 menjadi 15/15.
 
 **Bank soal** — PDF (teks asli), DOCX, TXT. Soal harus bernomor:
 

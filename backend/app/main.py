@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import os
 
+from .core.syllabus import extract_topics, to_syllabus_block
 from .core.text import extract_text
 from .engine import AnalysisError, analyze
 
@@ -33,12 +34,37 @@ def health():
 
 @app.post("/api/analyze")
 async def analyze_endpoint(
-    syllabus: str = Form(...),
+    syllabus: str = Form(""),
     years: str = Form(""),
     files: list[UploadFile] = File(...),
+    syllabus_file: UploadFile | None = File(None),
 ):
     if len(files) > MAX_FILES:
         raise HTTPException(413, f"Maksimal {MAX_FILES} berkas per analisis.")
+
+    # RPS kampus lazim berbentuk tabel Word. Bila pengguna mengunggah berkas
+    # silabus, isinya diubah jadi daftar bab; teks tempel tetap didahulukan.
+    syllabus_source = "teks"
+    if syllabus_file is not None and syllabus_file.filename:
+        raw = await syllabus_file.read()
+        if not raw:
+            raise HTTPException(422, f"Berkas silabus '{syllabus_file.filename}' kosong.")
+        if len(raw) > MAX_FILE_BYTES:
+            raise HTTPException(413, "Berkas silabus melebihi 6 MB.")
+        if not syllabus.strip():
+            try:
+                names = extract_topics(syllabus_file.filename, raw)
+            except Exception as exc:  # noqa: BLE001
+                raise HTTPException(422, f"Gagal membaca silabus: {exc}") from exc
+            if not names:
+                raise HTTPException(
+                    422,
+                    "Tidak ada daftar bab yang bisa dibaca dari berkas silabus. "
+                    "Pastikan ada kolom Bahan Kajian/Materi, atau tempel daftar bab manual.",
+                )
+            syllabus = to_syllabus_block(names)
+            syllabus_source = f"berkas:{syllabus_file.filename}"
+
     if not syllabus.strip():
         raise HTTPException(422, "Silabus tidak boleh kosong.")
 
@@ -72,6 +98,7 @@ async def analyze_endpoint(
         raise HTTPException(422, str(exc)) from exc
 
     result["meta"]["input_files"] = [e[0] for e in exams]
+    result["meta"]["syllabus_source"] = syllabus_source
     return JSONResponse(result)
 
 

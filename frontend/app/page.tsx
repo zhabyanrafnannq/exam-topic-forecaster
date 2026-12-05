@@ -75,6 +75,8 @@ function heatCell(v: number, max: number) {
 
 export default function Home() {
   const [syllabus, setSyllabus] = useState("");
+  const [syllabusFile, setSyllabusFile] = useState<File | null>(null);
+  const [rpsBusy, setRpsBusy] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [years, setYears] = useState("");
   const [over, setOver] = useState(false);
@@ -83,7 +85,8 @@ export default function Home() {
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [openTopic, setOpenTopic] = useState<string | null>(null);
 
-  const canSubmit = syllabus.trim().length > 0 && files.length > 0 && !loading;
+  const hasSyllabus = syllabus.trim().length > 0 || syllabusFile !== null;
+  const canSubmit = hasSyllabus && files.length > 0 && !loading;
 
   const maxShare = useMemo(() => {
     if (!result) return 1;
@@ -124,6 +127,7 @@ export default function Home() {
     try {
       const fd = new FormData();
       fd.append("syllabus", syllabus);
+      if (syllabusFile) fd.append("syllabus_file", syllabusFile);
       fd.append("years", years);
       for (const f of files) fd.append("files", f);
       const res = await fetch(`${API}/api/analyze`, { method: "POST", body: fd });
@@ -187,11 +191,34 @@ export default function Home() {
               placeholder={"Integral Lipat | integral ganda, jacobian, daerah integrasi\nDeret Fourier | koefisien fourier, periode, konvergensi"}
               spellCheck={false}
             />
+            <div className="rpsrow">
+              <label className="ghost filebtn" htmlFor="syllabus-file">
+                {rpsBusy ? "Membaca RPS…" : "Unggah RPS (.docx/.pdf/.txt)"}
+              </label>
+              <input
+                id="syllabus-file"
+                type="file"
+                accept=".docx,.pdf,.txt,.md,.csv"
+                style={{ display: "none" }}
+                onChange={(e) => setSyllabusFile(e.target.files?.[0] ?? null)}
+              />
+              {syllabusFile && (
+                <span className="rpsname" title={syllabusFile.name}>
+                  {syllabusFile.name}
+                  <button type="button" className="iconbtn" aria-label="Hapus berkas RPS"
+                          onClick={() => setSyllabusFile(null)}>×</button>
+                </span>
+              )}
+            </div>
+            <p className="hint small">
+              Punya RPS asli? Unggah berkasnya — kolom <strong>Bahan Kajian</strong> dibaca otomatis.
+              Teks di atas dipakai lebih dulu bila diisi.
+            </p>
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
               <button type="button" className="ghost" onClick={fillDemo}>
                 Isi contoh (Statmat)
               </button>
-              <button type="button" className="ghost" onClick={() => { setSyllabus(""); setFiles([]); setYears(""); setResult(null); setError(null); }}>
+              <button type="button" className="ghost" onClick={() => { setSyllabus(""); setSyllabusFile(null); setFiles([]); setYears(""); setResult(null); setError(null); }}>
                 Reset
               </button>
             </div>

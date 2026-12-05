@@ -13,6 +13,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .core.glossary import expand as expand_bilingual
 from .core.text import detect_year, question_weight, split_questions, tokenize
 from .core.tfidf import TfidfSpace
 
@@ -182,7 +183,7 @@ def analyze(syllabus_raw: str, exams_in: Sequence[Tuple[str, str, Optional[int]]
     q_meta: List[Tuple[str, int, float]] = []   # (label berkas, tahun, bobot)
     for e in exams:
         for q in e.questions:
-            q_tokens.append(tokenize(q))
+            q_tokens.append(expand_bilingual(tokenize(q)))
             q_text.append(q)
             q_meta.append((e.label, e.year, question_weight(q)))
 
@@ -190,7 +191,7 @@ def analyze(syllabus_raw: str, exams_in: Sequence[Tuple[str, str, Optional[int]]
     if empty_q:
         warnings.append(f"{empty_q} butir soal tanpa kata kunci bermakna (hanya angka/simbol) diabaikan.")
 
-    t_tokens = [t.doc_tokens() for t in topics]
+    t_tokens = [expand_bilingual(t.doc_tokens()) for t in topics]
     blank_topics = [topics[i].name for i, tk in enumerate(t_tokens) if not tk]
     if blank_topics:
         warnings.append("Bab tanpa kata kunci bermakna: " + ", ".join(blank_topics[:5]))
@@ -240,6 +241,31 @@ def analyze(syllabus_raw: str, exams_in: Sequence[Tuple[str, str, Optional[int]]
         })
 
     total_q = len(q_tokens)
+
+    # Silabus dan soal bisa beda bahasa (RPS kampus sering berbahasa Inggris,
+    # soal berbahasa Indonesia). Kasus ini bikin hampir semua soal tak terpetakan
+    # dengan gejala yang mirip "kata kunci kurang" — pengguna perlu tahu bedanya.
+    if total_q >= 5 and unmatched / total_q >= 0.5:
+        syl_text = " ".join(f"{t.name} {' '.join(t.keywords)}" for t in topics).lower()
+        en_markers = ("the ", " of ", "and ", "distribution", "random", "function",
+                      "variable", "probability", "expectation", "moment")
+        id_markers = ("yang ", "dan ", "dengan ", "distribusi", "peubah", "acak",
+                      "fungsi", "peluang", "harapan", "nilai")
+        syl_en = sum(m in syl_text for m in en_markers)
+        syl_id = sum(m in syl_text for m in id_markers)
+        q_texts = " ".join(q_text).lower()
+        q_en = sum(m in q_texts for m in en_markers)
+        q_id = sum(m in q_texts for m in id_markers)
+        if (syl_en > syl_id) != (q_en > q_id):
+            warnings.append(
+                "Silabus dan bank soal tampaknya berbeda bahasa "
+                f"(silabus lebih banyak {'Inggris' if syl_en > syl_id else 'Indonesia'}, "
+                f"soal lebih banyak {'Inggris' if q_en > q_id else 'Indonesia'}). "
+                "TF-IDF mencocokkan kata, bukan makna — samakan bahasanya atau "
+                "tambahkan kata kunci padanan (mis. 'moment generating function, "
+                "fungsi pembangkit momen')."
+            )
+
     if unmatched:
         pct = round(100 * unmatched / max(total_q, 1))
         warnings.append(
