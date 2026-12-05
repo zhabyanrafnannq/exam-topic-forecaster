@@ -27,8 +27,10 @@ Pipeline di backend:
    PDF hasil scan ditolak dengan pesan jelas (tidak ada teks).
 2. **Pembersihan & pemecahan soal** — buang header/footer berjalan, deteksi nomor soal
    (`1.`, `1)`) dengan validasi urutan, fallback ke pemisahan paragraf.
-3. **Normalisasi bahasa** — lowercase, strip aksen, stopword Indonesia, stemming ringan
-   (awalan/sufiks umum). Tidak butuh Sastrawi.
+3. **Normalisasi bahasa** — lowercase, strip aksen, stopword Indonesia (129 kata pengisi naskah
+   ujian), stemming ringan satu-awalan. Tidak butuh Sastrawi. Istilah akademik dilindungi daftar
+   `_KEEP` supaya tidak rusak — tanpa itu `distribusi` menjadi `stribusi`, `diskrit` menjadi
+   `skrit`, dan `peubah` bertabrakan dengan `perubahan`.
 4. **TF-IDF sendiri** (`app/core/tfidf.py`, numpy saja) — vektor bab & vektor soal,
    dinormalisasi L2, cosine similarity.
 5. **Pemetaan** — tiap soal ke bab berskor tertinggi; di bawah ambang 0.06 dihitung *unmatched*

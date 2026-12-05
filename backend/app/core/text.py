@@ -8,27 +8,56 @@ import unicodedata
 from typing import List
 
 # ---------------------------------------------------------------- stopwords
+# Stopword Indonesia + kata pengisi naskah ujian.
+# Satu sumber; tokenizer memakai himpunan ini apa adanya.
 STOPWORDS = {
-    # fungsi
-    "yang", "dan", "di", "ke", "dari", "untuk", "pada", "dengan", "dalam", "adalah",
-    "ini", "itu", "atau", "juga", "akan", "dapat", "telah", "sudah", "oleh", "sebagai",
-    "karena", "agar", "bila", "jika", "maka", "sehingga", "namun", "tetapi", "serta",
-    "antara", "tanpa", "bagi", "terhadap", "secara", "lebih", "sangat", "tidak", "bukan",
-    "ada", "ialah", "merupakan", "harus", "bisa", "para", "kami", "kita", "anda", "mereka",
-    "dia", "ia", "saya", "saat", "ketika", "bagaimana", "mengapa", "apa", "apakah", "berapa",
-    "semua", "setiap", "suatu", "sebuah", "hal", "cara", "contoh", "berikut", "tersebut",
-    "secara", "umum", "khusus", "lain", "lainnya", "saja", "hanya", "masih", "perlu",
-    # kata perintah ujian (tidak membawa topik)
-    "soal", "jawaban", "jawab", "jelaskan", "sebutkan", "hitung", "hitunglah", "uraikan",
-    "berikan", "tuliskan", "tentukan", "tentukanlah", "buatlah", "buat", "gambarkan",
-    "lengkapi", "bandingkan", "deskripsikan", "definisikan", "masing", "masing-masing",
-    "poin", "bobot", "nilai", "skor", "benar", "salah", "pilihlah", "pilih", "kerjakan",
-    "lakukan", "carilah", "carilah", "terangkan", "nyatakan", "susunlah", "susun",
-    "apabila", "bilamana", "perhatikan", "diketahui", "diminta", "hitunglah", "selesaikan",
+    "yang", "dan", "di", "ke", "dari", "untuk", "pada", "dengan", "dalam", "adalah", "ini", "itu",
+    "atau", "juga", "akan", "dapat", "telah", "sudah", "oleh", "sebagai", "karena", "agar", "bila",
+    "jika", "maka", "sehingga", "namun", "tetapi", "serta", "antara", "tanpa", "bagi", "terhadap",
+    "secara", "lebih", "sangat", "tidak", "bukan", "ada", "ialah", "merupakan", "harus", "bisa",
+    "para", "kami", "kita", "anda", "mereka", "dia", "ia", "saya", "saat", "ketika", "bagaimana",
+    "mengapa", "apa", "apakah", "berapa", "semua", "setiap", "suatu", "sebuah", "hal", "cara",
+    "contoh", "berikut", "tersebut", "diberi", "diberikan", "misal", "misalkan", "andaikan",
+    "anggap", "penerapan", "terapkan", "gunakan", "yaitu", "yakni", "supaya", "umum", "khusus",
+    "lain", "lainnya", "saja", "hanya", "masih", "perlu", "soal", "jawaban", "jawab", "jelaskan",
+    "sebutkan", "hitung", "hitunglah", "uraikan", "berikan", "tuliskan", "tentukan", "tentukanlah",
+    "buatlah", "buat", "gambarkan", "lengkapi", "bandingkan", "deskripsikan", "definisikan",
+    "masing", "masing-masing", "poin", "bobot", "nilai", "skor", "benar", "salah", "pilihlah",
+    "pilih", "kerjakan", "lakukan", "carilah", "terangkan", "nyatakan", "susunlah", "susun",
+    "apabila", "bilamana", "perhatikan", "diketahui", "diminta", "selesaikan",
 }
 
-_PREFIXES = ("meng", "meny", "mem", "men", "me", "di", "ter", "ber", "be", "pe", "per", "se", "ke")
+# Awalan diurutkan dari yang paling panjang agar "pembangkit" -> "bangkit", bukan "mbangkit".
+_PREFIXES = (
+    "memperkan", "diperkan", "berke", "menge", "penge",
+    "meng", "meny", "mem", "men", "peng", "peny", "pem", "pen",
+    "di", "ter", "ber", "pe", "per", "se", "ke", "me", "be",
+)
 _SUFFIXES = ("kannya", "annya", "nya", "kan", "lah", "kah", "pun", "an", "ku", "mu")
+
+# Istilah akademik yang TIDAK boleh di-stem. Tanpa daftar ini, pemotongan awalan
+# merusak kata kunci terpenting: "distribusi" -> "stribusi", "diskrit" -> "skrit",
+# "bersama" -> "sama", "peluang" -> "luang", "peubah" -> "ubah" (bertabrakan
+# dengan "perubahan"). Stemming hanya berguna untuk kata kerja, bukan kata benda teknis.
+_KEEP = frozenset("""
+distribusi diskrit kontinu bersyarat bersama peluang peubah pembangkit bangkit momen
+ragam harapan nilai variabel acak sampel populasi hipotesis parameter estimasi estimator
+interval uji regresi korelasi kovariansi variansi kuartil median modus mean rata simpangan
+baku normal binomial poisson geometrik eksponensial gamma beta uniform seragam
+marginal gabungan likelihood posterior prior bayes fisher kendall spearman pearson
+matriks vektor skalar baris kolom invers determinan transpose jacobian hessian gradien
+turunan integral diferensial limit deret barisan konvergen divergen kontinuitas
+transformasi laplace fourier konvolusi periode amplitudo frekuensi fasa
+bilangan bulat cacah asli rasional irasional kompleks riil real imajiner
+fungsi relasi himpunan grup ring lapangan isomorfisme homomorfisme
+linear linearitas kuadrat pangkat akar logaritma eksponen trigonometri
+data datum observasi survei sampling sensus kuesioner wawancara
+probabilitas peluang kejadian ruang contoh saling bebas saling lepas
+semesta keanggotaan partisi kombinatorik permutasi kombinasi faktorial
+waktu deret stasioner autokorelasi musiman moving average peramalan
+hipotesa signifikansi galat galatbaku residu korelasi koefisien
+silabus kurikulum kompetensi capaian indikator materi pokok subpokok
+""".split())
 
 
 def strip_accents(text: str) -> str:
@@ -36,17 +65,35 @@ def strip_accents(text: str) -> str:
 
 
 def light_stem(word: str) -> str:
-    """Stemming Indonesia sangat ringan — cukup untuk pencocokan kata kunci TF-IDF."""
-    if len(word) <= 5:
+    """Stemming Indonesia sangat ringan — cukup untuk pencocokan kata kunci TF-IDF.
+
+    Deterministik dan aman: istilah akademik dilindungi daftar _KEEP, dan awalan
+    hanya dipotong bila sisanya masih >= 5 huruf sehingga kata dasar tidak rusak.
+    """
+    if len(word) <= 6 or word in _KEEP:
         return word
     for suf in _SUFFIXES:
-        if word.endswith(suf) and len(word) - len(suf) >= 4:
+        if word.endswith(suf) and len(word) - len(suf) >= 5:
             word = word[: -len(suf)]
             break
+    if word in _KEEP:
+        return word
+    # Hanya SATU awalan, yaitu yang paling panjang cocok. Percabangan ke awalan
+    # pendek ("menentukan" -> "me"+"nentu") menghasilkan kata dasar palsu.
+    # Coba awalan dari yang terpanjang; yang pertama menghasilkan kata dasar wajar dipakai.
+    # "perhitungan" harus lewat "per", bukan "pe" (yang menyisakan "rhitung") — karena itu
+    # kandidat yang tidak wajar dilewati, bukan menghentikan pencarian.
     for pre in _PREFIXES:
-        if word.startswith(pre) and len(word) - len(pre) >= 4:
-            word = word[len(pre) :]
-            break
+        if not word.startswith(pre):
+            continue
+        rest = word[len(pre) :]
+        if len(rest) < 5 or rest in _KEEP:
+            continue
+        # tolak sisa yang dimulai gugus dua konsonan (mis. "skrit", "stribusi", "rhitung")
+        if rest[0] not in "aeiou" and rest[1] not in "aeiou":
+            continue
+        word = rest
+        break
     return word
 
 
