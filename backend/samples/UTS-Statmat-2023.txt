@@ -1,0 +1,11 @@
+# --- Ujian Tengah Semester - Statistika Matematika I - 2023 ---
+Halaman 1 dari 2
+
+1. Peubah acak X berdistribusi Poisson dengan parameter lambda. Tentukan nilai harapan,
+   ragam, dan fungsi pembangkit momen dari X. (25 poin)
+2. Diberikan fungsi kepadatan peluang bersama f(x,y) = x + y pada 0 < x < 1 dan 0 < y < 1.
+   Tentukan distribusi marginal X dan distribusi bersyarat Y jika diketahui X = x. (25 poin)
+3. Hitunglah peluang sebuah peubah acak binomial dengan n = 20, p = 0,4 bernilai paling
+   sedikit 8. Gunakan pendekatan yang sesuai. (20 poin)
+4. Tentukan nilai harapan bersyarat E(Y|X) serta buktikan sifat linearitas nilai harapan. (20 poin)
+5. Jelaskan sifat fungsi distribusi kumulatif dan berikan contoh peubah acak kontinu. (10 poin)

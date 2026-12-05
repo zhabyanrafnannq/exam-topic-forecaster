@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+.env
+.env.local
+.env*.local
+
+shot-*.png
+sec-*.png
+mob*.png
+mf-*.png
+tests/_result_full.json

@@ -1,0 +1,12 @@
+# --- Ujian Tengah Semester - Statistika Matematika I - 2022 ---
+Halaman 1 dari 2
+
+1. Diketahui peubah acak X berdistribusi binomial dengan n = 10 dan p = 0,3.
+   Tentukan nilai harapan dan ragam dari X. (20 poin)
+2. Hitunglah fungsi pembangkit momen dari distribusi Poisson dengan parameter lambda.
+   Uraikan langkah penurunannya. (20 poin)
+3. Jelaskan perbedaan distribusi diskrit dan distribusi kontinu, berikan masing-masing
+   dua contoh. (15 poin)
+4. Sebuah peubah acak kontinu memiliki fungsi kepadatan peluang f(x) = 2x untuk 0 < x < 1.
+   Tentukan fungsi distribusi kumulatif dan hitung P(0,25 < X < 0,5). (25 poin)
+5. Tentukan nilai harapan bersyarat E(X|Y) bila distribusi bersama diberikan dalam tabel. (20 poin)

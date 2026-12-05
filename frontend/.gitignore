@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*.local
+shot-*.png
+sec-*.png
+mob*.png
+mf-*.png
+scripts/probe-*.mjs

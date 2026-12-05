@@ -1,0 +1,11 @@
+# --- Ujian Tengah Semester - Statistika Matematika I - 2024 ---
+Halaman 1 dari 2
+
+1. Tentukan fungsi pembangkit momen dari distribusi binomial dan gunakan untuk menghitung
+   nilai harapan serta ragam. (25 poin)
+2. Peubah acak X berdistribusi Poisson. Hitung P(X = 3) bila lambda = 2,5 dan tentukan
+   fungsi pembangkit momennya. (20 poin)
+3. Diberikan fungsi kepadatan peluang bersama. Tentukan distribusi marginal, distribusi
+   bersyarat, dan nilai harapan bersyarat E(Y|X). (30 poin)
+4. Buktikan bahwa nilai harapan bersyarat bersifat linear terhadap peubah acak. (15 poin)
+5. Jelaskan konsep kekonvergenan dalam peluang dan berikan satu contoh penerapannya. (10 poin)
