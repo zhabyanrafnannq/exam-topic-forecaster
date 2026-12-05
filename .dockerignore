@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+tests/
+requirements-dev.txt
+samples/
+*.md
+!README.md
