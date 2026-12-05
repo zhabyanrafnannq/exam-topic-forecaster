@@ -138,6 +138,9 @@ di kolom "Tahun tiap berkas", dipisah koma sesuai urutan berkas.
 ## Pengujian
 
 ```bash
+# siapkan dependensi tes (httpx untuk TestClient Starlette)
+uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt
+
 # 13 uji API (tanpa pytest)
 cd backend && .venv/Scripts/python.exe tests/test_api.py
 
