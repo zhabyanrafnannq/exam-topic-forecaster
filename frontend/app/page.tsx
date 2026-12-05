@@ -144,11 +144,13 @@ export default function Home() {
       }, 80);
     } catch (err) {
       setError(
-        err instanceof TypeError
-          ? `Tidak bisa menghubungi backend di ${API}.`
-          : err instanceof Error
-            ? err.message
-            : "Terjadi kesalahan tak terduga.",
+        err instanceof TypeError && API.includes("127.0.0.1")
+          ? `Backend belum dikonfigurasi. Halaman ini berjalan di ${typeof window !== "undefined" ? window.location.origin : "produksi"}, tetapi API masih menunjuk ke ${API}. Isi environment variable NEXT_PUBLIC_API_URL dengan URL backend publik, lalu deploy ulang.`
+          : err instanceof TypeError
+            ? `Tidak bisa menghubungi backend di ${API}.`
+            : err instanceof Error
+              ? err.message
+              : "Terjadi kesalahan tak terduga.",
       );
     } finally {
       setLoading(false);
