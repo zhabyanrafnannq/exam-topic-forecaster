@@ -170,25 +170,57 @@ Skrip ini menganggap sukses hanya bila `jsExceptions`, `httpErrors`, dan `consol
 
 ## Deploy
 
-### Backend → Render
+Arsitektur: **frontend statis** di Vercel atau Cloudflare Pages, **mesin pemrosesan teks**
+sebagai Docker Space di Hugging Face. Keduanya memakai repo GitHub yang sama.
 
-1. Push repo ke GitHub.
-2. Render → **New → Blueprint**, pilih repo, Render membaca `render.yaml`.
-   Atau manual: **New Web Service**, root directory `backend`,
-   build `pip install -r requirements.txt`,
-   start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`.
-3. `render.yaml` mengisi `ALLOWED_ORIGINS` dengan `*` supaya deploy pertama langsung jalan.
-   Setelah domain Vercel diketahui, ganti di dashboard Render (**Environment**) dengan domain
-   persisnya, misal `https://exam-topic-forecaster.vercel.app` (pisahkan koma bila lebih dari satu).
+### Backend → Hugging Face Space (SDK Docker)
 
-Free tier Render tidur setelah idle; permintaan pertama bisa tertunda ~30–50 detik. UI sudah
-menampilkan pesan jelas bila backend tidak menjawab.
+1. Buat Space baru: <https://huggingface.co/new-space> → SDK **Docker** → template *Blank*.
+2. Space menerima berkas dari **branch khusus** (`hf-space`) yang isinya hanya backend pada root:
 
-### Frontend → Vercel
+   ```bash
+   git clone https://github.com/<user>/exam-topic-forecaster.git
+   cd exam-topic-forecaster
+   git checkout hf-space
+   git remote add space https://huggingface.co/spaces/<user>/exam-topic-forecaster-api
+   git push space hf-space:main
+   ```
 
-1. Import repo yang sama, **root directory** `frontend`.
-2. Environment variable: `NEXT_PUBLIC_API_URL=https://<service>.onrender.com`.
-3. Deploy. `frontend/vercel.json` mengatur cache untuk berkas contoh.
+3. Space membangun `Dockerfile` (Python 3.12-slim, uvicorn di port **7860**, berjalan sebagai
+   UID 1000 sesuai aturan Space). URL hasilnya:
+   `https://<user>-exam-topic-forecaster-api.hf.space`
+4. Opsional: tambah variable `ALLOWED_ORIGINS` di **Settings → Variables and secrets** dengan
+   domain frontend, misal `https://exam-topic-forecaster.vercel.app`. Default kode `*` supaya
+   deploy pertama tidak gagal CORS (API ini tanpa autentikasi dan tanpa cookie).
+
+> Space gratis **tidur setelah idle**; permintaan pertama bisa tertunda 20–60 detik.
+> UI sudah menampilkan pesan jelas bila backend belum bangun.
+
+### Frontend → Vercel atau Cloudflare Pages
+
+Build-nya **static export** (`output: "export"`), jadi tidak butuh server Node dan artefaknya
+sama untuk kedua penyedia.
+
+**Vercel:** import repo → **Root Directory `frontend`** → env `NEXT_PUBLIC_API_URL=https://<space>.hf.space` → Deploy.
+
+**Cloudflare Pages:** *Create project* → repo yang sama → **Build command** `npm run build`,
+**Build output directory** `frontend/out`, **Root directory** `frontend`, env
+`NEXT_PUBLIC_API_URL=https://<space>.hf.space`.
+
+`NEXT_PUBLIC_API_URL` dibaca **saat build** dan ikut terkunci di bundel JS. Kalau nilainya
+diubah, deploy ulang — mengubah env di dashboard saja tidak cukup. Kalau lupa diisi, UI
+menampilkan pesan bahwa backend belum dikonfigurasi, bukan error jaringan yang menyesatkan.
+
+### Verifikasi deployment
+
+```bash
+cd frontend
+node scripts/verify-live.mjs https://<space>.hf.space https://<frontend-domain>
+```
+
+Skrip memeriksa `/health`, preflight CORS dari origin frontend, panggilan `/api/analyze`
+sungguhan (jumlah bab dan total probabilitas), lalu memuat halaman di Chrome headless dan
+melaporkan `jsExceptions`, `httpErrors`, serta `consoleErrors`.
 
 ## Batasan yang perlu diketahui
 
