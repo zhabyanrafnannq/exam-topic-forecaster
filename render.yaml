@@ -11,5 +11,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      # Sengaja tidak diisi domain tebakan: default kode = "*" (API tanpa auth,
+      # tanpa cookie) sehingga deploy pertama tidak gagal CORS. Setelah domain
+      # Vercel diketahui, ganti nilainya di dashboard Render: Environment.
       - key: ALLOWED_ORIGINS
-        value: https://exam-topic-forecaster.vercel.app
+        value: "*"

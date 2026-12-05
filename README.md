@@ -177,7 +177,9 @@ Skrip ini menganggap sukses hanya bila `jsExceptions`, `httpErrors`, dan `consol
    Atau manual: **New Web Service**, root directory `backend`,
    build `pip install -r requirements.txt`,
    start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`.
-3. Set `ALLOWED_ORIGINS` ke domain Vercel produksi (pisahkan koma bila lebih dari satu).
+3. `render.yaml` mengisi `ALLOWED_ORIGINS` dengan `*` supaya deploy pertama langsung jalan.
+   Setelah domain Vercel diketahui, ganti di dashboard Render (**Environment**) dengan domain
+   persisnya, misal `https://exam-topic-forecaster.vercel.app` (pisahkan koma bila lebih dari satu).
 
 Free tier Render tidur setelah idle; permintaan pertama bisa tertunda ~30–50 detik. UI sudah
 menampilkan pesan jelas bila backend tidak menjawab.
