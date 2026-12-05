@@ -14,4 +14,6 @@ shot-*.png
 sec-*.png
 mob*.png
 mf-*.png
-tests/_result_full.json
+tests/_result_full.json
+rps-panel.png
+rpsm-panel.png
