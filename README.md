@@ -168,6 +168,31 @@ W=390 node scripts/capture-sections.mjs  # screenshot per panel (mobile 390px)
 Skrip ini menganggap sukses hanya bila `jsExceptions`, `httpErrors`, dan `consoleErrors` kosong,
 `mobileOverflow` false, dan tabel/heatmap benar-benar terisi.
 
+
+## Demo live (Space)
+
+**https://zhabyanrafnan-exam-topic-forecaster.static.hf.space**
+
+Space ini **Static**, jadi seluruh mesin berjalan di browser: tidak ada server, tidak ada GPU,
+tidak ada LLM, dan tidak ada berkas yang diunggah ke mana pun. `space-static/engine.js` adalah
+port JavaScript 1:1 dari mesin Python di repo ini — hasilnya diverifikasi identik angka per angka
+(0,2919 / 0,2682 / 0,1601 pada contoh 3 ujian).
+
+| Berkas | Isi |
+|---|---|
+| `space-static/index.html` | UI satu halaman |
+| `space-static/engine.js` | TF-IDF, cosine, Markov, tren (port dari `backend/app`) |
+| `space-static/app.js` | UI: unggah, pembaca PDF (pdf.js), render |
+| `space-static/test.mjs` | 29 tes regresi — `node test.mjs` |
+
+Perbedaan penting dari versi backend: PDF dibaca di browser dengan pdf.js, dan item teks
+dikelompokkan per baris berdasarkan koordinat Y — tanpa itu semua teks satu halaman menempel
+jadi satu baris dan pemecah soal bernomor gagal (bug ini pernah terjadi dan sudah diperbaiki).
+
+Catatan deploy: akun Hugging Face gratis **tidak bisa** membuat Space Docker/Gradio `cpu-basic`
+(API menolak dengan `402 Payment Required`) dan ZeroGPU juga terkunci. **Static Space gratis
+untuk semua** — itulah sebabnya mesin diport ke JavaScript.
+
 ## Deploy
 
 Arsitektur: **frontend statis** di Vercel atau Cloudflare Pages, **mesin pemrosesan teks**
